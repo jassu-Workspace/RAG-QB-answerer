@@ -9,9 +9,8 @@
 [![Java 21 LTS](https://img.shields.io/badge/Java-21%20LTS%20(Virtual%20Threads)-3b82f6?style=for-the-badge&logo=openjdk&logoColor=white)](backend/src/com/rag/Main.java)
 [![External JARs](https://img.shields.io/badge/External%20JARs-0%20(Pure%20JDK)-10b981?style=for-the-badge)](backend/build.bat)
 [![Tests Passing](https://img.shields.io/badge/Tests-68%2F68%20Passing-10b981?style=for-the-badge&logo=pytest&logoColor=white)](tests/test_api.py)
-[![Overall Rating](https://img.shields.io/badge/Project%20Rating-9.6%2F10%20S--Tier-8b5cf6?style=for-the-badge)](#-top-notch-engineering-rating--scorecard)
 
-[Back to README](README.md) &bull; [Rating Scorecard](#-top-notch-engineering-rating--scorecard) &bull; [Architecture](#-system-architecture--data-flows) &bull; [Codebase Atlas](#-complete-module--file-atlas) &bull; [API Contract](#-complete-rest-api-contract) &bull; [Test Ledger](#-verified-test-ledger)
+[Back to README](README.md) &bull; [Architecture](#-system-architecture--data-flows) &bull; [Codebase Atlas](#-complete-module--file-atlas) &bull; [API Contract](#-complete-rest-api-contract) &bull; [Test Ledger](#-verified-test-ledger)
 
 </div>
 
@@ -20,25 +19,6 @@
 ## 1. Executive Identity
 
 **AI Answerer Platform** (`v2.0` UI/Changelog &bull; `1.0.0` `/health` API) is a self-contained, single-port **Retrieval-Augmented Generation (RAG)** and **Academic Question Bank (QB) Synthesis Studio**. Built strictly on the **Java 21 LTS** standard library (`javac` / `java` with zero Maven, Gradle, or third-party JAR dependencies) and paired with a **Vanilla ES6+ Stitch Web Console** (`Synthetic Intelligence Matrix` dark glassmorphic UI), it boots in milliseconds on port `8000` and runs end-to-end both online (via HuggingFace / `EmbeddingGemma 2` + OpenAI-compatible LLM gateways) and offline (via deterministic L2-normalized local embeddings, excerpt synthesis, and domain-aware Mermaid diagrams).
-
----
-
-## 2. Top-Notch Engineering Rating & Scorecard
-
-![Engineering Rating Scorecard](docs/assets/rating-scorecard.svg)
-
-### Detailed Dimension Rubric (`9.6 / 10` Composite — S-Tier)
-
-| # | Engineering Dimension | Score | Visual Bar | Grounded Evidence in Codebase |
-|:-:|:---|:-:|:---|:---|
-| **1** | **Zero-Dependency Java 21 Craft** | **10.0 / 10** | `██████████` | Pure JDK `HttpServer`, `java.net.http.HttpClient`, `ZipInputStream`, `ZipOutputStream`, `Inflater`, custom recursive JSON parser ([Json.java](backend/src/com/rag/util/Json.java)), and binary multipart parser ([Main.java](backend/src/com/rag/Main.java#L858-L962)). |
-| **2** | **Native Binary Document Parsing** | **9.8 / 10** | `██████████` | Hand-rolled OLE2 CFBF FAT/MiniFAT + Word Piece Table `.doc` parser, RTF & HTML `.doc` extractors, `FlateDecode` + `ToUnicode` CMap `.pdf` parser, and ZIP XML `.docx`/`.pptx` extractors with magic-byte spoofing checks ([DocumentParser.java](backend/src/com/rag/service/DocumentParser.java)). |
-| **3** | **Concurrency & Runtime Footprint** | **9.7 / 10** | `██████████` | Java 21 Project Loom `Executors.newVirtualThreadPerTaskExecutor()`, single-port static SPA + REST API, thread-safe `ConcurrentHashMap`/`CopyOnWriteArrayList` [VectorStore](backend/src/com/rag/service/VectorStore.java) with atomic temp-file swap + JVM shutdown hook. |
-| **4** | **Question Bank & Diagram Pipeline** | **9.6 / 10** | `██████████` | Multiline QB extraction, rubric stripping (`CO`, `L`/`BTL`, `(6M)`, `[10 Marks]`, `Essay`), marks-calibrated LLM prompts, dynamic ETA estimation, and deterministic domain-specific Mermaid circuit/CPU/network/concurrency diagrams ([QuestionBankService.java](backend/src/com/rag/service/QuestionBankService.java)). |
-| **5** | **Multi-Format Academic Exports** | **9.7 / 10** | `██████████` | Zero-library native OpenXML `.docx` ZIP package builder (`[Content_Types].xml`, `_rels/.rels`, `word/styles.xml`, `word/document.xml`), Word `.doc`, monochrome print-ready HTML, and Markdown ([ReportGenerator.java](backend/src/com/rag/service/ReportGenerator.java)). |
-| **6** | **Stitch Web Console UX** | **9.5 / 10** | `█████████░` | Dual-mode SPA (4-Step Guided QB Synthesis Studio + Interactive RAG Chat), live `/health` pulse beacon, `/metrics` heap/chunk pills, live countdown ETA bar, 3-tab document preview, operator stamping, and `X-API-Key` modal ([index.html](frontend/index.html), [app.js](frontend/app.js)). |
-| **7** | **Observability & Resilience** | **9.4 / 10** | `█████████░` | Prometheus text exporter (`/metrics`), sliding-window per-IP [RateLimiter](backend/src/com/rag/service/RateLimiter.java) with `X-RateLimit-*` & `Retry-After` headers, RFC 7807 `application/problem+json` errors, exponential backoff, and graceful offline fallbacks. |
-| **8** | **Verification & Automation** | **9.3 / 10** | `█████████░` | **53/53** Java unit assertions ([TestRunner.java](backend/test/com/rag/TestRunner.java)), **15/15** pytest API specs ([test_api.py](tests/test_api.py)), 1-click PowerShell lifecycle ([i.ps1](i.ps1), [s.ps1](s.ps1), [t.ps1](t.ps1)), multi-stage Alpine [Dockerfile](backend/Dockerfile), and GitHub Actions [CI](.github/workflows/ci.yml). |
 
 ---
 
