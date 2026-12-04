@@ -1,0 +1,348 @@
+/* ==============================================================================
+   AI Answerer Platform - Stitch Synthetic Intelligence Matrix Design Styles
+   ============================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+:root {
+  --bg-void: #0a0e17;
+  --bg-surface: #0f131c;
+  --bg-surface-low: #181b25;
+  --bg-surface-card: #1c1f29;
+  --bg-surface-high: #262a34;
+  --border-subtle: rgba(66, 71, 84, 0.45);
+  --border-active: rgba(59, 130, 246, 0.5);
+  --primary-blue: #3b82f6;
+  --primary-glow: rgba(59, 130, 246, 0.25);
+  --emerald-accent: #10b981;
+  --emerald-glow: rgba(16, 185, 129, 0.2);
+  --violet-accent: #8b5cf6;
+  --amber-accent: #f59e0b;
+  --text-main: #dfe2ef;
+  --text-muted: #8c909f;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background-color: var(--bg-void);
+  color: var(--text-main);
+  overflow-x: hidden;
+}
+
+.font-mono {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* Glassmorphism Panels */
+.glass-panel {
+  background: rgba(28, 31, 41, 0.72);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.75rem;
+}
+
+.glass-card {
+  background: rgba(24, 27, 37, 0.85);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.625rem;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.glass-card:hover {
+  border-color: rgba(59, 130, 246, 0.4);
+  box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.4), 0 0 12px 0 var(--primary-glow);
+}
+
+/* Pulsing Status Beacons */
+.beacon-pulse-green {
+  box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+  animation: beacon-pulse 2s infinite;
+}
+
+.beacon-pulse-amber {
+  box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7);
+  animation: beacon-pulse 2s infinite;
+}
+
+.beacon-pulse-red {
+  box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+  animation: beacon-pulse 2s infinite;
+}
+
+@keyframes beacon-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.6);
+  }
+  70% {
+    box-shadow: 0 0 0 8px rgba(16, 185, 129, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+  }
+}
+
+/* Custom Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-void);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--bg-surface-high);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--primary-blue);
+}
+
+/* Dropzone Active Hover State */
+.dropzone-dragover {
+  border-color: var(--primary-blue) !important;
+  background: rgba(59, 130, 246, 0.08) !important;
+  box-shadow: 0 0 24px var(--primary-glow) !important;
+}
+
+/* Chat bubble styling */
+.chat-bubble-user {
+  background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%);
+  color: #ffffff;
+  border-radius: 1rem 1rem 0.25rem 1rem;
+}
+
+.chat-bubble-ai {
+  background: rgba(28, 31, 41, 0.9);
+  border: 1px solid var(--border-subtle);
+  border-radius: 1rem 1rem 1rem 0.25rem;
+}
+
+/* Sliders */
+input[type="range"] {
+  accent-color: var(--primary-blue);
+}
+
+/* Stepper Pills */
+.step-pill {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 0.5rem;
+  transition: all 0.2s ease;
+}
+
+.step-active {
+  background: rgba(59, 130, 246, 0.15);
+  border: 1px solid rgba(59, 130, 246, 0.35);
+  color: #ffffff;
+}
+
+.step-complete {
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  color: #10b981;
+}
+
+.step-pending {
+  color: #64748b;
+  opacity: 0.75;
+}
+
+/* ==============================================================================
+   ULTRA-MINIMALIST STRICTLY BLACK AND WHITE DOCUMENT PREVIEW CANVAS
+   ============================================================================== */
+.bw-document-canvas {
+  background-color: #ffffff !important;
+  color: #000000 !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+}
+
+.bw-document-canvas * {
+  color: #000000 !important;
+  border-color: #000000 !important;
+}
+
+.bw-header-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-bottom: 2px solid #000000 !important;
+  padding-bottom: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.bw-meta-box {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 1.5rem;
+  font-size: 0.75rem;
+}
+
+.bw-meta-box td {
+  border: 1px solid #cccccc !important;
+  padding: 4px 8px;
+}
+
+.bw-meta-box td.label {
+  font-weight: 600;
+  background-color: #f5f5f5 !important;
+  width: 140px;
+}
+
+.bw-question-card {
+  border: 1px solid #000000 !important;
+  padding: 1.25rem;
+  margin-bottom: 1.5rem;
+  background-color: #ffffff !important;
+}
+
+.bw-question-header {
+  font-size: 0.95rem;
+  font-weight: 700;
+  border-bottom: 1px solid #000000 !important;
+  padding-bottom: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.bw-section-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-top: 1rem;
+  margin-bottom: 0.25rem;
+}
+
+.bw-answer-text {
+  font-size: 0.85rem;
+  white-space: pre-wrap;
+  margin-bottom: 0.75rem;
+  color: #111111 !important;
+}
+
+.bw-diagram-box {
+  border: 1px dashed #000000 !important;
+  padding: 1rem;
+  margin: 0.75rem 0;
+  background: #ffffff !important;
+  text-align: center;
+}
+
+.bw-diagram-box svg {
+  max-width: 100% !important;
+  height: auto !important;
+}
+
+/* Simulated Word DOCX A4 Page View */
+.word-document-canvas {
+  background: #020617;
+}
+
+.word-page {
+  background: #ffffff !important;
+  color: #000000 !important;
+  width: 100%;
+  max-width: 820px;
+  min-height: 800px;
+  padding: 48px;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.7), 0 8px 10px -6px rgba(0, 0, 0, 0.5);
+  font-family: 'Times New Roman', Times, serif;
+  line-height: 1.5;
+  box-sizing: border-box;
+}
+
+.word-page * {
+  color: #000000 !important;
+}
+
+.word-page h1 {
+  font-size: 1.4rem;
+  font-weight: 700;
+  text-align: center;
+  text-transform: uppercase;
+  margin-bottom: 0.5rem;
+}
+
+.word-page h2 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  border-bottom: 1px solid #000000;
+  padding-bottom: 4px;
+  margin-top: 1.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.word-page h3 {
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  margin-top: 1rem;
+  margin-bottom: 0.25rem;
+}
+
+.word-page p {
+  font-size: 0.9rem;
+  margin-bottom: 0.75rem;
+  white-space: pre-wrap;
+}
+
+.word-diagram-pre {
+  background: #f8fafc !important;
+  border: 1px dashed #000000 !important;
+  padding: 12px;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 0.75rem;
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.md-document-canvas pre {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* Print Isolation: Isolates purely the academic printable canvas */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 15mm;
+  }
+  body * {
+    visibility: hidden !important;
+  }
+  #bwDocumentPreview, #bwDocumentPreview * {
+    visibility: visible !important;
+  }
+  #bwDocumentPreview {
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    max-height: none !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  .bw-header-title {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+  }
+  .bw-question-card {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+    border: 1pt solid #000000 !important;
+    margin-bottom: 15pt !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+}

@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Answerer Platform | Question Bank Synthesis & Knowledge Base</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220%22%22><text y=%2222%22 font-size=%2220%22>🧠</text></svg>">
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
+  
+  <!-- Mermaid.js for Visual Diagram Rendering -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  
+  <!-- Fonts & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+  
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'void': '#0a0e17',
+            'surface': '#0f131c',
+            'surface-card': '#1c1f29',
+            'surface-high': '#262a34',
+            'primary-blue': '#3b82f6',
+            'emerald-accent': '#10b981',
+            'violet-accent': '#8b5cf6',
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-void text-slate-100 min-h-screen flex flex-col antialiased selection:bg-blue-600 selection:text-white">
+
+  <!-- =========================================================================
+       TOP GLOBAL NAVIGATION, OPERATOR SESSION & TELEMETRY STRIP
+       ========================================================================= -->
+  <header class="sticky top-0 z-40 bg-surface/90 backdrop-blur-md border-b border-slate-800/80 px-4 lg:px-8 py-3 transition-colors">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-4 flex-wrap">
+      
+      <!-- Brand & Mode Switcher -->
+      <div class="flex items-center gap-4 flex-wrap">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 via-indigo-600 to-violet-600 flex items-center justify-center shadow-lg shadow-blue-500/20">
+            <span class="material-symbols-rounded text-2xl text-white">neurology</span>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-base font-bold tracking-tight text-white">AI Answerer Platform</h1>
+              <span class="text-[11px] font-mono px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-400 border border-blue-500/20">v2.0 Production</span>
+            </div>
+            <p class="text-xs text-slate-400">Java 21 LTS &bull; EmbeddingGemma 2 &bull; Question Bank Synthesis</p>
+          </div>
+        </div>
+
+        <!-- Mode Tabs -->
+        <nav class="flex items-center bg-slate-900/90 p-1 rounded-xl border border-slate-800 text-xs font-medium ml-2">
+          <button id="tabModeQb" class="px-3.5 py-1.5 rounded-lg bg-blue-600 text-white shadow-sm flex items-center gap-1.5 transition-all">
+            <span class="material-symbols-rounded text-base">quiz</span>
+            <span>QB Synthesis Mode</span>
+          </button>
+          <button id="tabModeChat" class="px-3.5 py-1.5 rounded-lg text-slate-400 hover:text-white flex items-center gap-1.5 transition-all">
+            <span class="material-symbols-rounded text-base">chat</span>
+            <span>Interactive Q&A</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Right Controls: Operator Badge, Health & Telemetry -->
+      <div class="flex items-center gap-3 flex-wrap">
+        
+        <!-- Operator Session Pill -->
+        <button id="operatorBtn" class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 hover:border-slate-700 text-xs text-slate-300 hover:text-white transition-all" title="Click to change session operator">
+          <span class="material-symbols-rounded text-base text-violet-400">account_circle</span>
+          <span id="operatorLabel" class="font-medium">User</span>
+        </button>
+
+        <!-- Dynamic Health Beacon -->
+        <div id="healthBadge" class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900/90 border border-slate-800 text-xs">
+          <span id="healthBeacon" class="w-2.5 h-2.5 rounded-full bg-emerald-500 beacon-pulse-green"></span>
+          <span id="healthText" class="font-medium text-slate-300">Checking...</span>
+        </div>
+
+        <!-- Prometheus Telemetry Ribbon -->
+        <div class="hidden md:flex items-center gap-2 text-xs font-mono">
+          <div class="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-300 flex items-center gap-1.5" title="JVM Heap Usage">
+            <span class="material-symbols-rounded text-sm text-blue-400">memory</span>
+            <span id="telemetryHeap">-- MB</span>
+          </div>
+          <div class="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-300 flex items-center gap-1.5" title="Total Indexed Reference Chunks">
+            <span class="material-symbols-rounded text-sm text-emerald-400">dataset</span>
+            <span id="telemetryChunks">0 Chunks</span>
+          </div>
+        </div>
+
+        <!-- Settings & API Key -->
+        <button id="openApiKeyBtn" class="p-2 rounded-lg bg-slate-900 border border-slate-800 hover:border-blue-500/50 text-slate-300 hover:text-white transition-all text-sm flex items-center gap-1.5" title="Configure Backend Authentication">
+          <span class="material-symbols-rounded text-base text-amber-400">key</span>
+        </button>
+
+      </div>
+
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       VIEW 1: GUIDED QUESTION BANK (QB) SYNTHESIS WORKFLOW
+       ========================================================================= -->
+  <main id="qbWorkflowView" class="flex-1 max-w-7xl w-full mx-auto p-4 lg:p-6 flex flex-col gap-6">
+
+    <!-- Stepper Navigation Bar -->
+    <section class="glass-panel p-4 flex items-center justify-between gap-2 overflow-x-auto">
+      <div class="flex items-center gap-3">
+        <div id="stepBadge1" class="step-pill step-active">
+          <span class="w-6 h-6 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs font-bold">1</span>
+          <span class="text-xs font-semibold">Question Bank (QB)</span>
+        </div>
+        <span class="material-symbols-rounded text-slate-600 text-sm">arrow_forward</span>
+        <div id="stepBadge2" class="step-pill step-pending">
+          <span class="w-6 h-6 rounded-full bg-slate-800 text-slate-400 flex items-center justify-center text-xs font-bold">2</span>
+          <span class="text-xs font-semibold">Reference Documentation</span>
+        </div>
+        <span class="material-symbols-rounded text-slate-600 text-sm">arrow_forward</span>
+        <div id="stepBadge3" class="step-pill step-pending">
+          <span class="w-6 h-6 rounded-full bg-slate-800 text-slate-400 flex items-center justify-center text-xs font-bold">3</span>
+          <span class="text-xs font-semibold">ETA & Synthesis</span>
+        </div>
+        <span class="material-symbols-rounded text-slate-600 text-sm">arrow_forward</span>
+        <div id="stepBadge4" class="step-pill step-pending">
+          <span class="w-6 h-6 rounded-full bg-slate-800 text-slate-400 flex items-center justify-center text-xs font-bold">4</span>
+          <span class="text-xs font-semibold">B&W Document & Download</span>
+        </div>
+      </div>
+
+      <!-- Quick Action: Reset Workflow -->
+      <button id="resetWorkflowBtn" class="text-slate-400 hover:text-red-400 p-1.5 rounded-lg hover:bg-slate-800 transition-colors text-xs flex items-center gap-1">
+        <span class="material-symbols-rounded text-sm">restart_alt</span>
+        <span class="hidden sm:inline">Reset Session</span>
+      </button>
+    </section>
+
+    <!-- Main Workflow Layout (Grid) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- LEFT COLUMN: Step 1 (QB Ingestion) & Step 2 (Reference Ingestion) (5 Cols) -->
+      <div class="lg:col-span-5 flex flex-col gap-6">
+
+        <!-- STEP 1 CARD: QUESTION BANK (QB) INGESTION -->
+        <div id="step1Card" class="glass-panel p-5 flex flex-col gap-4 border-l-4 border-l-blue-500 shadow-xl">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-rounded text-blue-400">upload_file</span>
+              <h2 class="text-sm font-semibold tracking-wide text-white uppercase">Step 1: Upload Question Bank (QB)</h2>
+            </div>
+            <span id="qbCountBadge" class="text-[11px] font-mono bg-blue-500/10 text-blue-400 border border-blue-500/20 px-2 py-0.5 rounded">0 Questions</span>
+          </div>
+
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Upload your Question Bank document or paste a list of questions. All questions will be automatically parsed, numbered, and scheduled for answering.
+          </p>
+
+          <!-- Dropzone for QB File -->
+          <div id="qbDropzone" class="border-2 border-dashed border-slate-700/80 hover:border-blue-500/60 rounded-xl p-5 text-center cursor-pointer transition-all bg-slate-900/40 flex flex-col items-center justify-center gap-2 group">
+            <input type="file" id="qbFileInput" class="hidden" accept=".txt,.pdf,.docx,.doc">
+            <div class="w-10 h-10 rounded-full bg-blue-500/10 group-hover:bg-blue-500/20 text-blue-400 flex items-center justify-center transition-transform group-hover:scale-110">
+              <span class="material-symbols-rounded text-xl">file_upload</span>
+            </div>
+            <div class="text-xs font-semibold text-white group-hover:text-blue-400 transition-colors">
+              Click to upload QB file or drag & drop
+            </div>
+            <p id="qbSelectedFileName" class="text-[11px] text-slate-400 font-mono truncate max-w-xs">Supports .TXT, .PDF, .DOC, .DOCX</p>
+          </div>
+
+          <!-- Alternative: Paste Questions Area -->
+          <details class="group text-xs">
+            <summary class="cursor-pointer text-slate-400 hover:text-white flex items-center gap-1 select-none font-medium">
+              <span class="material-symbols-rounded text-sm group-open:rotate-90 transition-transform">chevron_right</span>
+              <span>Or Paste Raw Question Text Directly</span>
+            </summary>
+            <div class="mt-2.5 flex flex-col gap-2">
+              <textarea id="qbTextInput" rows="4" placeholder="1. What is quantum entanglement?&#10;2. How do qubits store information?&#10;3. Explain quantum teleportation." class="w-full bg-slate-900 border border-slate-750 rounded-lg p-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-blue-500 font-mono"></textarea>
+            </div>
+          </details>
+
+          <!-- Ingest QB Button -->
+          <button id="parseQbBtn" class="w-full py-2.5 px-4 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-medium text-xs tracking-wide transition-all shadow-md shadow-blue-600/20 flex items-center justify-center gap-2">
+            <span id="parseQbIcon" class="material-symbols-rounded text-base">task_alt</span>
+            <span id="parseQbText">Parse & Load Question Bank</span>
+          </button>
+
+          <!-- Parsed Questions Preview List -->
+          <div id="parsedQuestionsContainer" class="hidden flex flex-col gap-2 pt-2 border-t border-slate-800">
+            <div class="flex items-center justify-between text-xs text-slate-400">
+              <span class="font-medium">Extracted Question List</span>
+              <button id="clearQbBtn" class="text-red-400 hover:text-red-300 text-[11px]">Clear QB</button>
+            </div>
+            <div id="parsedQuestionsList" class="max-h-48 overflow-y-auto space-y-1.5 pr-1 font-mono text-[11px]"></div>
+          </div>
+        </div>
+
+        <!-- STEP 2 CARD: REFERENCE DOCUMENTATION INGESTION -->
+        <div id="step2Card" class="glass-panel p-5 flex flex-col gap-4 border-l-4 border-l-slate-700 shadow-xl opacity-60 pointer-events-none transition-all">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-rounded text-emerald-400">library_books</span>
+              <h2 class="text-sm font-semibold tracking-wide text-white uppercase">Step 2: Upload Reference Documentation</h2>
+            </div>
+            <span id="refDocCountBadge" class="text-[11px] font-mono bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded">0 Files</span>
+          </div>
+
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Upload reference textbooks, manuals, or lecture slides one by one. The RAG engine digests and indexes them with EmbeddingGemma 2 to ground all answers.
+          </p>
+
+          <!-- Dropzone for Reference Document -->
+          <div id="refDropzone" class="border-2 border-dashed border-slate-700/80 hover:border-emerald-500/60 rounded-xl p-5 text-center cursor-pointer transition-all bg-slate-900/40 flex flex-col items-center justify-center gap-2 group">
+            <input type="file" id="refFileInput" class="hidden" accept=".pdf,.doc,.docx,.pptx,.txt">
+            <div class="w-10 h-10 rounded-full bg-emerald-500/10 group-hover:bg-emerald-500/20 text-emerald-400 flex items-center justify-center transition-transform group-hover:scale-110">
+              <span class="material-symbols-rounded text-xl">cloud_upload</span>
+            </div>
+            <div class="text-xs font-semibold text-white group-hover:text-emerald-400 transition-colors">
+              Click to upload reference file or drag & drop
+            </div>
+            <p id="refSelectedFileName" class="text-[11px] text-slate-400 font-mono truncate max-w-xs">PDF, DOC, DOCX, PPTX, TXT (up to 50MB)</p>
+          </div>
+
+          <!-- Upload Reference Action -->
+          <button id="uploadRefBtn" disabled class="w-full py-2 px-4 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed text-white font-medium text-xs tracking-wide transition-all shadow-md shadow-emerald-600/20 flex items-center justify-center gap-2">
+            <span id="uploadRefIcon" class="material-symbols-rounded text-base">add_circle</span>
+            <span id="uploadRefText">Index Reference Document</span>
+          </button>
+
+          <!-- Upload Progress -->
+          <div id="refUploadProgress" class="hidden w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
+            <div id="refUploadProgressBar" class="bg-emerald-500 h-1.5 rounded-full w-0 transition-all duration-300"></div>
+          </div>
+
+          <!-- Indexed Reference Ledger Table -->
+          <div class="mt-1 flex flex-col gap-2">
+            <div class="flex items-center justify-between text-xs text-slate-400">
+              <span class="font-medium">Active Reference Knowledge Base</span>
+              <span id="totalRefChunksText" class="font-mono text-[11px] text-emerald-400">0 chunks</span>
+            </div>
+            <div class="overflow-y-auto max-h-40 pr-1">
+              <table class="w-full text-left text-[11px]">
+                <thead class="text-slate-400 border-b border-slate-800 pb-1">
+                  <tr>
+                    <th class="font-medium pb-1">Document</th>
+                    <th class="font-medium pb-1 text-right">Chunks</th>
+                    <th class="font-medium pb-1 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="refDocsTableBody" class="divide-y divide-slate-800/60 font-mono">
+                  <tr>
+                    <td colspan="3" class="py-4 text-center text-slate-500 font-sans text-xs">
+                      No reference documents loaded yet.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- RIGHT COLUMN: Step 3 (ETA & Generation) & Step 4 (Document Preview & Downloads) (7 Cols) -->
+      <div class="lg:col-span-7 flex flex-col gap-6">
+
+        <!-- STEP 3 CARD: ETA CALCULATION & SYNTHESIS CONTROL -->
+        <div id="step3Card" class="glass-panel p-5 flex flex-col gap-4 border-l-4 border-l-slate-700 shadow-xl opacity-60 pointer-events-none transition-all">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-rounded text-violet-400">timer</span>
+              <h2 class="text-sm font-semibold tracking-wide text-white uppercase">Step 3: Synthesis ETA & Execution</h2>
+            </div>
+            <!-- ETA Highlight Pill -->
+            <div class="flex items-center gap-2 px-3 py-1 rounded-full bg-violet-500/10 border border-violet-500/20 text-violet-300 font-mono text-xs">
+              <span class="material-symbols-rounded text-sm">schedule</span>
+              <span id="etaEstimateText">Estimated ETA: -- seconds</span>
+            </div>
+          </div>
+
+          <p class="text-xs text-slate-400 leading-relaxed">
+            The platform will thoroughly resolve each question in the Question Bank, search all uploaded reference documentation, synthesize grounded answers with verbatim citations, and generate visual concept diagrams.
+          </p>
+
+          <!-- Primary Start Button -->
+          <button id="startSynthesisBtn" class="w-full py-3 px-6 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 hover:from-blue-500 hover:to-violet-500 text-white font-semibold text-xs tracking-wider uppercase transition-all shadow-xl shadow-indigo-600/20 flex items-center justify-center gap-2">
+            <span id="synthesisBtnIcon" class="material-symbols-rounded text-lg">auto_awesome</span>
+            <span id="synthesisBtnText">Start Generation & Knowledge Synthesis</span>
+          </button>
+
+          <!-- Live Progress Container (Hidden during idle) -->
+          <div id="synthesisProgressContainer" class="hidden flex flex-col gap-3 p-4 rounded-xl bg-slate-900/80 border border-slate-800">
+            <div class="flex items-center justify-between text-xs">
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-rounded text-base text-blue-400 animate-spin">progress_activity</span>
+                <span id="synthesisStatusText" class="font-medium text-slate-200">Initializing Knowledge Synthesis...</span>
+              </div>
+              <span id="liveCountdownText" class="font-mono text-blue-400 font-bold">Elapsed: 0s | ETA: ~0s</span>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="w-full bg-slate-800 rounded-full h-2 overflow-hidden">
+              <div id="synthesisProgressBar" class="bg-gradient-to-r from-blue-500 to-violet-500 h-2 rounded-full w-0 transition-all duration-300"></div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- STEP 4 CARD: MINIMALIST BLACK & WHITE DOCUMENT & DEDICATED DOWNLOADS -->
+        <div id="step4Card" class="glass-panel p-5 flex flex-col gap-4 border-l-4 border-l-slate-700 shadow-xl opacity-60 pointer-events-none transition-all">
+          <div class="flex items-center justify-between flex-wrap gap-3">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-rounded text-slate-200">description</span>
+              <h2 class="text-sm font-semibold tracking-wide text-white uppercase">Step 4: Answer Document & Export</h2>
+            </div>
+            <span class="text-[11px] font-mono bg-slate-800 text-slate-300 px-2 py-0.5 rounded border border-slate-700">Strictly Black & White Template</span>
+          </div>
+
+          <p class="text-xs text-slate-400 leading-relaxed">
+            All questions in your QB have been answered with grounded references and visual concept diagrams. Download your document in dedicated formats:
+          </p>
+
+          <!-- Dedicated Download Action Buttons -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <button id="downloadDocxBtn" class="py-2.5 px-3 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-all shadow-md shadow-blue-600/20">
+              <span class="material-symbols-rounded text-base">description</span>
+              <span>Download .DOCX</span>
+            </button>
+            <button id="directPrintBtn" class="py-2.5 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-all shadow-md shadow-emerald-600/20">
+              <span class="material-symbols-rounded text-base">print</span>
+              <span>Print / Save PDF</span>
+            </button>
+            <button id="downloadMdBtn" class="py-2.5 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 text-xs font-medium flex items-center justify-center gap-1.5 transition-all shadow-md">
+              <span class="material-symbols-rounded text-base text-blue-400">markdown</span>
+              <span>Download .MD</span>
+            </button>
+            <button id="downloadDocBtn" class="py-2.5 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 text-xs font-medium flex items-center justify-center gap-1.5 transition-all shadow-md">
+              <span class="material-symbols-rounded text-base text-violet-400">article</span>
+              <span>Download .DOC</span>
+            </button>
+          </div>
+
+          <!-- Document Preview Canvas & Multi-Format Tabs -->
+          <div class="mt-2 flex flex-col gap-2">
+            <div class="flex items-center justify-between flex-wrap gap-2 text-xs text-slate-400">
+              <div class="flex items-center gap-1 bg-slate-900 p-1 rounded-lg border border-slate-800">
+                <button id="previewTabPrint" class="preview-tab active px-3 py-1 rounded text-xs font-medium text-white bg-slate-800 transition-colors flex items-center gap-1">
+                  <span class="material-symbols-rounded text-sm text-emerald-400">print</span>
+                  <span>Print / PDF View</span>
+                </button>
+                <button id="previewTabWord" class="preview-tab px-3 py-1 rounded text-xs font-medium text-slate-400 hover:text-white transition-colors flex items-center gap-1">
+                  <span class="material-symbols-rounded text-sm text-blue-400">description</span>
+                  <span>Word DOCX View</span>
+                </button>
+                <button id="previewTabMd" class="preview-tab px-3 py-1 rounded text-xs font-medium text-slate-400 hover:text-white transition-colors flex items-center gap-1">
+                  <span class="material-symbols-rounded text-sm text-purple-400">code</span>
+                  <span>Markdown View</span>
+                </button>
+              </div>
+              <span class="font-mono text-[11px] text-slate-400">Monochrome &bull; Clean Output</span>
+            </div>
+
+            <!-- Tab 1: White Canvas with Pure Black Typography (Print / PDF View) -->
+            <div id="bwDocumentPreview" class="bw-document-canvas rounded-xl p-6 overflow-y-auto max-h-[520px] border border-slate-700">
+              <div class="text-center py-12 text-slate-400 text-xs font-sans">
+                Complete Steps 1, 2, and 3 above to generate your Answer Document.
+              </div>
+            </div>
+
+            <!-- Tab 2: Word DOCX Simulated View (Hidden by default) -->
+            <div id="wordDocumentPreview" class="hidden word-document-canvas rounded-xl p-4 overflow-y-auto max-h-[520px] border border-slate-700 bg-slate-950 flex flex-col items-center">
+              <div class="text-center py-12 text-slate-400 text-xs font-sans">
+                Complete Steps 1, 2, and 3 above to preview the Word DOCX layout.
+              </div>
+            </div>
+
+            <!-- Tab 3: Raw Markdown View (Hidden by default) -->
+            <div id="mdDocumentPreview" class="hidden md-document-canvas rounded-xl p-4 overflow-y-auto max-h-[520px] border border-slate-700 bg-slate-900 font-mono text-xs text-slate-200">
+              <div class="text-center py-12 text-slate-400 text-xs font-sans">
+                Complete Steps 1, 2, and 3 above to inspect the Markdown syntax.
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- =========================================================================
+       VIEW 2: CONVERSATIONAL GROUNDED Q&A ASSISTANT (Secondary Tab)
+       ========================================================================= -->
+  <main id="chatWorkflowView" class="hidden flex-1 max-w-7xl w-full mx-auto p-4 lg:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+    <!-- Left: Document Filter & Controls (4 Cols) -->
+    <aside class="lg:col-span-4 flex flex-col gap-6">
+      <div class="glass-panel p-5 flex flex-col gap-4 shadow-xl">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-rounded text-violet-400">tune</span>
+          <h2 class="text-sm font-semibold tracking-wide text-white uppercase">Search Configuration</h2>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Target Document</label>
+          <select id="chatDocFilterSelect" class="w-full bg-slate-900 border border-slate-750 rounded-lg p-2.5 text-xs text-white focus:ring-1 focus:ring-blue-500">
+            <option value="">All Indexed Documents</option>
+          </select>
+        </div>
+        <div>
+          <div class="flex justify-between items-center text-xs mb-1">
+            <span class="text-slate-300 font-medium">Top-K Context Chunks</span>
+            <span id="chatTopKVal" class="font-mono text-blue-400 font-semibold">5</span>
+          </div>
+          <input type="range" id="chatTopKInput" min="1" max="15" value="5" class="w-full h-1.5 bg-slate-700 rounded-lg cursor-pointer">
+        </div>
+        <button id="chatClearBtn" class="w-full py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white text-xs font-medium transition-colors flex items-center justify-center gap-1.5">
+          <span class="material-symbols-rounded text-base">delete_sweep</span>
+          <span>Clear Conversation</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Right: Chat Messages Stream (8 Cols) -->
+    <section class="lg:col-span-8 flex flex-col glass-panel shadow-2xl overflow-hidden min-h-[580px]">
+      <div id="chatMessages" class="flex-1 p-5 overflow-y-auto space-y-4">
+        <div id="chatWelcomeMessage" class="glass-card p-6 max-w-md mx-auto text-center my-12">
+          <div class="w-12 h-12 rounded-2xl bg-blue-500/10 text-blue-400 mx-auto flex items-center justify-center mb-3">
+            <span class="material-symbols-rounded text-2xl">chat</span>
+          </div>
+          <h3 class="text-sm font-semibold text-white mb-1">Interactive Grounded Q&A</h3>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Ask any question to inspect retrieved reference chunks, cosine similarity scores, and LLM responses in real time.
+          </p>
+        </div>
+      </div>
+
+      <!-- Chat Form Input -->
+      <div class="p-4 border-t border-slate-800/80 bg-surface/60">
+        <form id="chatForm" class="flex items-center gap-2">
+          <input type="text" id="chatInput" placeholder="Ask a question about the uploaded reference docs..." class="flex-1 bg-slate-900/90 border border-slate-750 rounded-xl px-4 py-3 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-blue-500 font-sans" autocomplete="off" required minlength="3">
+          <button type="submit" id="chatSendBtn" class="px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-medium text-xs tracking-wide transition-all shadow-md shadow-blue-600/20 flex items-center justify-center gap-1 shrink-0">
+            <span class="material-symbols-rounded text-base">send</span>
+            <span>Ask</span>
+          </button>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =========================================================================
+       MODALS: OPERATOR SESSION & API KEY
+       ========================================================================= -->
+  <!-- Operator Session Modal -->
+  <div id="operatorModal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="glass-panel p-6 max-w-sm w-full shadow-2xl flex flex-col gap-4 border border-slate-700">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-rounded text-violet-400">badge</span>
+          <h3 class="text-sm font-semibold text-white">Session Operator</h3>
+        </div>
+        <button id="closeOperatorBtn" class="text-slate-400 hover:text-white p-1 rounded">
+          <span class="material-symbols-rounded text-base">close</span>
+        </button>
+      </div>
+      <p class="text-xs text-slate-400 leading-relaxed">
+        Enter your name or student/researcher identifier. This will be stamped on your generated synthesis documents.
+      </p>
+      <div>
+        <label class="block text-xs font-medium text-slate-300 mb-1">Operator Name / ID</label>
+        <input type="text" id="operatorInput" placeholder="e.g. Alex Rivera or Student #402" class="w-full bg-slate-900 border border-slate-750 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-500 focus:ring-1 focus:ring-blue-500">
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="saveOperatorBtn" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium transition-colors">
+          Set Operator
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- API Key Modal -->
+  <div id="apiKeyModal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="glass-panel p-6 max-w-md w-full shadow-2xl flex flex-col gap-4 border border-slate-700">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-rounded text-amber-400">lock</span>
+          <h3 class="text-sm font-semibold text-white">Backend Authentication</h3>
+        </div>
+        <button id="closeApiKeyBtn" class="text-slate-400 hover:text-white p-1 rounded">
+          <span class="material-symbols-rounded text-base">close</span>
+        </button>
+      </div>
+      <p class="text-xs text-slate-400 leading-relaxed">
+        If your Java backend requires an API key (<code class="text-blue-400">BACKEND_API_KEY</code>), enter it below.
+      </p>
+      <div>
+        <label class="block text-xs font-medium text-slate-300 mb-1">API Key (Optional)</label>
+        <input type="password" id="apiKeyInput" placeholder="Leave blank if open access" class="w-full bg-slate-900 border border-slate-750 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-500 focus:ring-1 focus:ring-blue-500">
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="saveApiKeyBtn" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium transition-colors">
+          Save Configuration
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Application Logic -->
+  <script src="app.js"></script>
+</body>
+</html>

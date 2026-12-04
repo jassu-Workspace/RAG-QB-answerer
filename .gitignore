@@ -1,0 +1,40 @@
+# Environment and secrets
+.env
+backend/.env
+*.env.local
+
+# Compiled Java Bytecode
+backend/bin/
+*.class
+*.jar
+*.war
+
+# Data and Persistent Storage
+data/
+*.tmp*
+
+# Python & Testing artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+ENV/
+env/
+
+# Streamlit local state
+.streamlit/secrets.toml
+
+# Scratch/experimental
+scratch/
+
+# IDE and OS files
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
